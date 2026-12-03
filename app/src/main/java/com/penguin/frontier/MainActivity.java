@@ -1,32 +1,65 @@
 package com.penguin.frontier;
-import android.app.Activity;import android.os.Bundle;import android.view.*;import android.graphics.*;import android.content.pm.ActivityInfo;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class MainActivity extends Activity {
- Game game; public void onCreate(Bundle b){super.onCreate(b);getWindow().setFlags(1024,1024);getWindow().getDecorView().setSystemUiVisibility(5894|1024|512);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);game=new Game();setContentView(game);}
- class Game extends View {
-  Paint p=new Paint(3); boolean playing=false,catalog=false;int map=0,resources=0,level=1;float px=0,pz=0;long frame=0;
-  String[] maps={"Зелёная долина","Синие ледники","Красные пустоши","Туманный архипелаг","Ночная тайга"};
-  String[] structures={"Дом следопыта","Заправка","Очистная станция","Склад лома","Рыбацкий причал","Ледяная хижина","Радиовышка","Ветряк","Солнечная панель","Мастерская","Лазарет","Кухня","Теплица","Медная шахта","Железная шахта","Угольный карьер","Лаборатория","Наблюдательный пост","Маяк","Гараж","Ангар","Водонапорная башня","Насосная","Переработчик","Казарма","Торговая палатка","Холодильник","Мостовая застава","Снежный купол","Красный бункер","Сигнальный костёр","Рынок","Портовый кран","Депо","Геотермальная станция","Кристальная пещера","Метеостанция","Ремонтный док","Сортировщик","Главная база"};
-  String[] items={"Лом","Дерево","Камень","Медь","Железо","Уголь","Кристалл","Лёд","Ткань","Кожа","Проволока","Шестерня","Болт","Стекло","Резина","Топливо","Семена","Рыба","Ягоды","Грибы","Аптечка","Батарея","Кабель","Пластина","Пружина","Клей","Краска","Песок","Соль","Редкий сплав"};
-  Game(){super(MainActivity.this);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
-  void txt(Canvas c,String s,float x,float y,float size,int color){p.setColor(color);p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(size);c.drawText(s,x,y,p);}
-  void rect(Canvas c,float l,float t,float r,float b,int color,float rad){p.setColor(color);c.drawRoundRect(l,t,r,b,rad,rad,p);}
-  void poly(Canvas c,int color,float... xy){p.setColor(color);Path a=new Path();a.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)a.lineTo(xy[i],xy[i+1]);a.close();c.drawPath(a,p);}
-  @Override protected void onDraw(Canvas raw){super.onDraw(raw);float sx=getWidth()/960f,sy=getHeight()/540f;Canvas c=raw;c.save();c.scale(sx,sy);if(!playing){drawMenu(c);c.restore();return;}drawWorld(c);c.restore();postInvalidateDelayed(50);}
-  void drawMenu(Canvas c){c.drawColor(0xff263e46);for(int i=0;i<14;i++){float x=(i*97)%960,y=(i*67)%500;poly(c,0xff31525a,x,y+45,x+60,y,x+132,y+45);}rect(c,195,68,765,470,0xe817252d,24);txt(c,"ПИНГВИНЬЯ ГРАНИЦА",282,125,31,0xffffd36a);txt(c,"3D-выживание · строй базу · исследуй острова",270,163,16,Color.WHITE);rect(c,310,195,650,246,0xff28414b,12);txt(c,"КАРТА: "+maps[map]+"   ◀  ▶",330,228,18,Color.WHITE);rect(c,365,272,595,328,0xff267b70,14);txt(c,"ИГРАТЬ",425,308,22,Color.WHITE);rect(c,310,345,650,399,0xff344f59,12);txt(c,"КАТАЛОГ: 40 ПОСТРОЕК / 30 ПРЕДМЕТОВ",328,378,15,Color.WHITE);txt(c,"Нажми на карту, чтобы выбрать следующую",318,438,14,0xffbfd5d8);}
-  void drawWorld(Canvas c){int[] bg={0xff628d54,0xff438ca7,0xffa85045,0xff438a87,0xff294a40};c.drawColor(bg[map]);long t=System.currentTimeMillis()/70;
-   // isometric stylized 3D terrain
-   for(int z=12;z>=-12;z--)for(int x=-15;x<=15;x++){float wx=480+(x-z)*24-px*23,wz=265+(x+z)*12-pz*12;int base=bg[map];int shade=((x*7+z*11)&3)*7;int col=Color.rgb(Math.min(255,Color.red(base)+shade),Math.min(255,Color.green(base)+shade),Math.min(255,Color.blue(base)+shade));poly(c,col,wx,wz-12,wx+24,wz,wx,wz+12,wx-24,wz);if((x*13+z*17)%13==0)poly(c,0x7751a23d,wx,wz-5,wx+10,wz,wx,wz+5,wx-10,wz);}
-   // assorted buildings in grid; roof and side faces give blocky 3D look
-   for(int i=0;i<40;i++){int x=(i*7)%21-10,z=(i*11)%21-10;float ax=480+(x-z)*24-px*23,ay=260+(x+z)*12-pz*12;float h=20+(i%4)*5;int co=Color.rgb(92+(i*23)%100,76+(i*31)%110,57+(i*17)%100);poly(c,co,ax-13,ay-h,ax,ay-h+7,ax,ay+5,ax-13,ay-2);poly(c,Color.rgb(Math.min(255,Color.red(co)+30),Math.min(255,Color.green(co)+30),Math.min(255,Color.blue(co)+30)),ax,ay-h+7,ax+14,ay-h,ax+14,ay-2,ax,ay+5);poly(c,0xff39464b,ax-13,ay-h,ax,ay-h-9,ax+14,ay-h,ax,ay-h+7);if(i%6==0){p.setColor(0xff606e70);c.drawRect(ax-2,ay-h-20,ax+2,ay-h-7,p);}}
-   // trees
-   for(int i=0;i<30;i++){int x=(i*13)%23-11,z=(i*17)%23-11;float ax=480+(x-z)*24-px*23,ay=260+(x+z)*12-pz*12;if(Math.abs(ax-480)<35&&Math.abs(ay-270)<35)continue;p.setColor(0xff65452b);c.drawRect(ax-3,ay-17,ax+3,ay+2,p);poly(c,map==1?0xffc0e5ed:0xff2f6439,ax,ay-43,ax+15,ay-17,ax-15,ay-17);}
-   // penguin
-   float x=480,y=270-(float)Math.sin(t*.06)*2;p.setColor(0xff10161a);c.drawOval(x-13,y-32,x+13,y+5,p);p.setColor(Color.WHITE);c.drawOval(x-8,y-22,x+8,y+1,p);p.setColor(0xffffb52e);poly(c,0xffffb52e,x-4,y-27,x+4,y-27,x,y-20);p.setColor(Color.WHITE);c.drawCircle(x-4,y-27,1.8f,p);c.drawCircle(x+4,y-27,1.8f,p);rect(c,x-12,y+1,x-2,y+5,0xffffb52e,2);rect(c,x+2,y+1,x+12,y+5,0xffffb52e,2);
-   rect(c,12,12,410,54,0xdd111b20,12);txt(c,"🐧 УР. "+level+"   ❤ 100   ⛽ 60   ЛОМ "+resources,24,39,15,Color.WHITE);rect(c,430,12,715,52,0xdd111b20,12);txt(c,maps[map],446,38,15,Color.WHITE);rect(c,820,12,946,55,0xdd14212a,12);txt(c,"МЕНЮ",846,39,15,Color.WHITE);
-   rect(c,24,420,216,518,0xaa13212a,16);txt(c,"▲",89,454,22,Color.WHITE);txt(c,"◀      ▼      ▶",42,496,18,Color.WHITE);rect(c,760,430,940,505,0xdd16444a,18);txt(c,"СОБРАТЬ",799,464,17,Color.WHITE);txt(c,"РЮКЗАК",810,488,13,0xffd7eef2);
-   if(catalog){rect(c,205,48,755,500,0xf018252d,18);txt(c,"КАТАЛОГ: ПОСТРОЙКИ И ПРЕДМЕТЫ",234,80,19,0xffffd36a);for(int i=0;i<20;i++)txt(c,(i+1)+". "+structures[i],230,108+i*17,12,Color.WHITE);for(int i=20;i<40;i++)txt(c,(i+1)+". "+structures[i],492,108+(i-20)*17,12,Color.WHITE);txt(c,"30 ресурсов и предметов: "+items[0]+", "+items[1]+", "+items[2]+", "+items[3]+", "+items[4]+" и другие",230,465,13,0xffaee3da);txt(c,"Нажми, чтобы закрыть",230,488,12,Color.LTGRAY);}
-  }
-  @Override public boolean onTouchEvent(android.view.MotionEvent e){if(e.getAction()!=MotionEvent.ACTION_UP)return true;float x=e.getX()*960/getWidth(),y=e.getY()*540/getHeight();if(!playing){if(y>190&&y<250){map=(map+1)%maps.length;invalidate();return true;}if(y>265&&y<335){playing=true;invalidate();return true;}if(y>340&&y<410){catalog=true;playing=true;invalidate();return true;}return true;}if(catalog){catalog=false;invalidate();return true;}if(y<65&&x>800){playing=false;invalidate();return true;}if(y>415&&x>740){if(y<470){resources++;level=1+resources/10;}else catalog=true;invalidate();return true;}if(x<230&&y>410){if(y<465)pz--;else if(x<85)px--;else if(x<145)pz++;else px++;}else if(y<70&&x>420&&x<720){map=(map+1)%maps.length;}else{resources++;level=1+resources/10;}invalidate();return true;}
- }
+    private int resources = 0;
+    private TextView status;
+
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().getDecorView().setSystemUiVisibility(5894 | 1024 | 512);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER);
+        layout.setPadding(24, 24, 24, 24);
+        layout.setBackgroundColor(Color.rgb(25, 55, 65));
+
+        TextView title = new TextView(this);
+        title.setText("ПИНГВИНЬЯ ГРАНИЦА");
+        title.setTextColor(Color.rgb(255, 211, 106));
+        title.setTextSize(30);
+        title.setGravity(Gravity.CENTER);
+        layout.addView(title, new LinearLayout.LayoutParams(-1, 80));
+
+        TextView description = new TextView(this);
+        description.setText("Экспедиция начинается! Исследуй остров и собирай ресурсы.");
+        description.setTextColor(Color.WHITE);
+        description.setTextSize(18);
+        description.setGravity(Gravity.CENTER);
+        layout.addView(description, new LinearLayout.LayoutParams(-1, 70));
+
+        status = new TextView(this);
+        status.setTextColor(Color.WHITE);
+        status.setTextSize(20);
+        status.setGravity(Gravity.CENTER);
+        layout.addView(status, new LinearLayout.LayoutParams(-1, 60));
+        updateStatus();
+
+        Button collect = new Button(this);
+        collect.setText("СОБРАТЬ РЕСУРСЫ");
+        collect.setOnClickListener(v -> { resources++; updateStatus(); });
+        layout.addView(collect, new LinearLayout.LayoutParams(280, 64));
+
+        Button map = new Button(this);
+        map.setText("СМЕНИТЬ ОСТРОВ");
+        map.setOnClickListener(v -> {
+            String[] islands = {"Зелёная долина", "Синие ледники", "Красные пустоши", "Туманный архипелаг", "Ночная тайга"};
+            int next = (int)(Math.random() * islands.length);
+            description.setText("Текущий остров: " + islands[next] + "\nСобирай ресурсы и готовься к экспедиции!");
+        });
+        layout.addView(map, new LinearLayout.LayoutParams(280, 64));
+        setContentView(layout);
+    }
+
+    private void updateStatus() {
+        status.setText("🐧 Уровень " + (1 + resources / 10) + "     Лом: " + resources);
+    }
 }
