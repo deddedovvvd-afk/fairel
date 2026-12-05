@@ -1,1 +1,0 @@
-Poultry Strike 5.0: controls moved to top; lower corners retain joystick and fire. Joystick and look swipe direction corrected. Aim toggle added. Yellow visible target ellipses are identical to shot hit regions; projection shared with render. Multiple maps, shop and weapon system retained.
